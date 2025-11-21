@@ -1,0 +1,72 @@
+<div class="toolbar">
+  <button (click)="openCreate()">Nueva tarea</button>
+  <div class="spacer"></div>
+  <button (click)="exportPdf()">Exportar PDF</button>
+  <button (click)="exportExcel()">Exportar Excel</button>
+</div>
+
+<div class="kanban-board">
+  <div class="kanban-column">
+    <h2>Pendiente</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="pending"
+      class="kanban-list"
+      (cdkDropListDropped)="drop($event, 'Pending')"
+    >
+      <div class="kanban-card" *ngFor="let task of pending" cdkDrag>
+        <h3>{{ task.title }}</h3>
+        <p *ngIf="task.description">{{ task.description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="kanban-column">
+    <h2>En Proceso</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="inProgress"
+      class="kanban-list"
+      (cdkDropListDropped)="drop($event, 'InProgress')"
+    >
+      <div class="kanban-card" *ngFor="let task of inProgress" cdkDrag>
+        <h3>{{ task.title }}</h3>
+        <p *ngIf="task.description">{{ task.description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="kanban-column">
+    <h2>Finalizado</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="done"
+      class="kanban-list"
+      (cdkDropListDropped)="drop($event, 'Done')"
+    >
+      <div class="kanban-card" *ngFor="let task of done" cdkDrag>
+        <h3>{{ task.title }}</h3>
+        <p *ngIf="task.description">{{ task.description }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" *ngIf="creating">
+  <form class="create-card" [formGroup]="form" (ngSubmit)="create()">
+    <h2>Nueva tarea</h2>
+    <label>
+      Título
+      <input type="text" formControlName="title" />
+    </label>
+    <label>
+      Descripción
+      <textarea formControlName="description"></textarea>
+    </label>
+    <div class="actions">
+      <button type="button" (click)="cancelCreate()">Cancelar</button>
+      <button type="submit" [disabled]="form.invalid">Crear</button>
+    </div>
+  </form>
+</div>
+

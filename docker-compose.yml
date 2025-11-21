@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  sqlserver:
+    build:
+      context: ./sqlserver
+    container_name: kanban_sql
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong!Passw0rd
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "$SA_PASSWORD", "-Q", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: kanban_backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=KanbanDb;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;
+      - Jwt__Key=ClaveSuperSecretaMuyLarga_Para_Demo_ChangeMe
+      - Jwt__Issuer=KanbanApi
+      - Jwt__Audience=KanbanClient
+      - Jwt__ExpiresMinutes=60
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    ports:
+      - "5001:5000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: kanban_frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  sql_data:
+

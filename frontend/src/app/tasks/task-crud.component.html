@@ -1,0 +1,65 @@
+<div class="crud-container">
+  <section class="crud-form">
+    <h2>{{ editing ? 'Editar tarea' : 'Nueva tarea' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label>
+        Título
+        <input type="text" formControlName="title" />
+      </label>
+      <label>
+        Descripción
+        <textarea formControlName="description"></textarea>
+      </label>
+      <label>
+        Estado
+        <select formControlName="status">
+          <option value="Pending">Pendiente</option>
+          <option value="InProgress">En Proceso</option>
+          <option value="Done">Finalizado</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button type="button" (click)="cancel()">Limpiar</button>
+        <button type="submit" [disabled]="form.invalid">
+          {{ editing ? 'Actualizar' : 'Crear' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="crud-table">
+    <h2>Listado de tareas</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Título</th>
+          <th>Descripción</th>
+          <th>Estado</th>
+          <th>Creado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of tasks">
+          <td>{{ t.id }}</td>
+          <td>{{ t.title }}</td>
+          <td>{{ t.description }}</td>
+          <td>
+            <span class="badge" [class.pending]="t.status === 'Pending'"
+                               [class.inprogress]="t.status === 'InProgress'"
+                               [class.done]="t.status === 'Done'">
+              {{ t.status === 'Pending' ? 'Pendiente' : t.status === 'InProgress' ? 'En Proceso' : 'Finalizado' }}
+            </span>
+          </td>
+          <td>{{ t.createdAt | date:'short' }}</td>
+          <td>
+            <button type="button" (click)="startEdit(t)">Editar</button>
+            <button type="button" (click)="delete(t)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+

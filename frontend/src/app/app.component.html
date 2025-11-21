@@ -1,0 +1,11 @@
+<div class="app-container">
+  <header class="app-header">
+    <div class="logo">Kanban</div>
+    <div class="spacer"></div>
+    <button *ngIf="auth.isAuthenticated()" (click)="logout()">Cerrar sesión</button>
+  </header>
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
